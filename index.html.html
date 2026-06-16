@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Love</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    background:radial-gradient(circle at center, #111 0%, #000 80%);
+    color:#fff;
+    font-family:'Cormorant Garamond',serif;
+    overflow:hidden;
+}
+
+/* smooth fade + blur */
+.screen{
+    display:none;
+    height:100vh;
+    width:100vw;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    padding:20px;
+    opacity:0;
+    filter:blur(10px);
+    transition:opacity 1s ease, filter 1s ease;
+}
+
+.screen.active{
+    display:flex;
+    opacity:1;
+    filter:blur(0);
+}
+
+h1{
+    font-size:4rem;
+    text-align:center;
+    text-shadow:0 0 20px rgba(255,255,255,0.6);
+    animation:softPulse 4s infinite;
+}
+
+@keyframes softPulse{
+    0%,100%{text-shadow:0 0 10px rgba(255,255,255,0.4);}
+    50%{text-shadow:0 0 25px rgba(255,255,255,0.8);}
+}
+
+.btn{
+    margin-top:25px;
+    padding:14px 32px;
+    border:1px solid rgba(255,255,255,0.5);
+    border-radius:30px;
+    background:rgba(255,255,255,0.05);
+    color:#fff;
+    cursor:pointer;
+    backdrop-filter:blur(5px);
+    transition:all .3s;
+}
+
+.btn:hover{
+    background:rgba(255,255,255,0.2);
+    transform:scale(1.05);
+}
+
+/* hearts */
+.heart{
+    position:fixed;
+    bottom:-20px;
+    opacity:.3;
+    animation:float 12s linear infinite;
+}
+
+@keyframes float{
+    to{transform:translateY(-110vh)}
+}
+
+/* sparkle */
+.sparkle{
+    position:fixed;
+    width:2px;
+    height:2px;
+    background:white;
+    opacity:0.5;
+    animation:twinkle 4s infinite;
+}
+
+@keyframes twinkle{
+    0%,100%{opacity:0.2}
+    50%{opacity:1}
+}
+
+/* envelope cinematic */
+.envelope{
+    width:280px;
+    height:180px;
+    position:relative;
+    background:#d8c7a0;
+    box-shadow:0 20px 50px rgba(0,0,0,0.7);
+    animation:idleBounce 4s ease-in-out infinite;
+}
+
+@keyframes idleBounce{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-12px)}
+}
+
+.flap{
+    position:absolute;
+    top:0;
+    left:0;
+    width:0;
+    height:0;
+    border-left:140px solid transparent;
+    border-right:140px solid transparent;
+    border-top:90px solid #c7b48b;
+    transform-origin:top;
+    transition:transform 1.2s cubic-bezier(.68,-0.55,.27,1.55);
+}
+
+.envelope.open .flap{
+    transform:rotateX(180deg);
+}
+
+.fake-letter{
+    position:absolute;
+    left:15px;
+    right:15px;
+    bottom:10px;
+    height:140px;
+    background:#f7f0df;
+    transition:all 1.2s cubic-bezier(.68,-0.55,.27,1.55);
+}
+
+.envelope.open .fake-letter{
+    transform:translateY(-100px) scale(1.08);
+}
+
+/* letter */
+.letter{
+    display:none;
+    background:#f7f0df;
+    color:#222;
+    width:min(700px,95vw);
+    height:75vh;
+    padding:25px;
+    overflow:auto;
+    border-radius:10px;
+    font-family:'Caveat',cursive;
+    font-size:2rem;
+    white-space:pre-wrap;
+}
+
+/* cursor */
+.cursor::after{
+    content:'|';
+    animation:blink 1s infinite;
+}
+
+@keyframes blink{
+    0%,100%{opacity:1}
+    50%{opacity:0}
+}
+
+/* ending */
+.ending{
+    font-size:3rem;
+    text-align:center;
+    text-shadow:0 0 25px rgba(255,255,255,0.7);
+}
+
+.line{
+    opacity:0;
+    transform:translateY(20px) scale(0.95);
+    animation:lineIn 1s forwards;
+}
+
+@keyframes lineIn{
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+</style>
+</head>
+<body>
+
+<div id="start" class="screen active">
+<h1>for my love &lt;3</h1>
+<button class="btn" onclick="openLetter()">open</button>
+</div>
+
+<div id="envelopeScreen" class="screen">
+<div class="envelope" id="envelope">
+<div class="flap"></div>
+<div class="fake-letter"></div>
+</div>
+</div>
+
+<div id="letterScreen" class="screen">
+<div class="letter cursor" id="letter"></div>
+<button class="btn" id="continueBtn" style="display:none" onclick="goEnding()">continue →</button>
+</div>
+
+<div id="endScreen" class="screen">
+<div class="ending" id="endingText"></div>
+</div>
+
+<!-- OPTIONAL real sound (you can add file later) -->
+<audio id="paperSound" src="paper.mp3"></audio>
+
+<script>
+// hearts
+for(let i=0;i<30;i++){
+ let h=document.createElement('div');
+ h.className='heart';
+ h.innerHTML='♡';
+ h.style.left=Math.random()*100+'vw';
+ h.style.animationDelay=Math.random()*12+'s';
+ document.body.appendChild(h);
+}
+
+// sparkle
+for(let i=0;i<50;i++){
+ let sp=document.createElement('div');
+ sp.className='sparkle';
+ sp.style.left=Math.random()*100+'vw';
+ sp.style.top=Math.random()*100+'vh';
+ sp.style.animationDelay=Math.random()*4+'s';
+ document.body.appendChild(sp);
+}
+
+const letterText=`Hai.
+
+Aku tidak tahu apakah semua perasaan bisa dijelaskan dengan kata-kata.
+
+Tapi jika ada satu hal yang selalu ingin kusampaikan, itu adalah terima kasih.
+
+Terima kasih karena hadir di hari-hariku.
+
+Untuk setiap tawa yang kita bagi, setiap cerita yang kita simpan, dan setiap kenangan yang masih tinggal sampai hari ini.
+
+Dunia terus berjalan, waktu terus berubah, namun ada beberapa hal yang selalu berhasil bertahan.
+
+Dan salah satunya adalah betapa berharganya dirimu bagiku.
+
+Tapi aku harap kamu tahu,
+
+bahwa kehadiranmu selalu berhasil membuat hariku terasa lebih hangat.
+
+Terima kasih karena tetap ada di sini.
+
+Aku mencintaimu. ♡`;
+
+function openLetter(){
+ document.getElementById('start').classList.remove('active');
+ document.getElementById('envelopeScreen').classList.add('active');
+
+ setTimeout(()=>{
+   document.getElementById('envelope').classList.add('open');
+
+   // play REAL sound if file exists
+   let s=document.getElementById('paperSound');
+   if(s.src.includes("paper.mp3")){
+     s.volume=0.4;
+     s.play().catch(()=>{});
+   }
+
+ },500);
+
+ setTimeout(()=>{
+   document.getElementById('envelopeScreen').classList.remove('active');
+   document.getElementById('letterScreen').classList.add('active');
+   document.getElementById('letter').style.display='block';
+   typeLetter();
+ },2600);
+}
+
+function typeLetter(){
+ let i=0;
+ const el=document.getElementById('letter');
+
+ const timer=setInterval(()=>{
+   if(i < letterText.length){
+      el.textContent += letterText[i];
+      i++;
+   }else{
+      clearInterval(timer);
+      el.classList.remove('cursor');
+      document.getElementById('continueBtn').style.display='inline-block';
+   }
+ },25 + Math.random()*35);
+}
+
+function goEnding(){
+ document.getElementById('letterScreen').classList.remove('active');
+ document.getElementById('endScreen').classList.add('active');
+ ending();
+}
+
+function ending(){
+ const lines=["I love you.","more than words can say.","♡"];
+ let idx=0;
+
+ function add(){
+   if(idx<lines.length){
+     let span=document.createElement('div');
+     span.className='line';
+     span.style.animationDelay=(idx*0.5)+'s';
+     span.innerText=lines[idx];
+     document.getElementById('endingText').appendChild(span);
+     idx++;
+     setTimeout(add,900);
+   }
+ }
+
+ add();
+}
+</script>
+</body>
+</html>
